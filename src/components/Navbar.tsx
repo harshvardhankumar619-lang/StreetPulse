@@ -50,9 +50,23 @@ export default function Navbar() {
   const handleReport = () => { navigate(session ? '/report' : '/signin?redirect=/report'); setMobileOpen(false); };
   const handleSignOut = async () => { setProfileAnchor(null); setMobileOpen(false); await signOut(); navigate('/'); };
 
+  const handleHashLink = (hash: string) => {
+    setMobileOpen(false);
+    if (location.pathname === '/') {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      // Navigate to home page and let the browser scroll to the anchor
+      navigate(`/#${hash}`);
+      // After navigation the DOM is replaced; use a small delay to scroll
+      setTimeout(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+  };
+
   const navLinks = session
-    ? [{ label: 'Dashboard', to: '/dashboard' }, { label: 'My Reports', to: '/reports' }, { label: 'Help', to: '/#faq' }]
-    : [{ label: 'Home', to: '/' }, { label: 'How It Works', to: '/#how-it-works' }, { label: 'Help', to: '/#faq' }];
+    ? [{ label: 'Dashboard', to: '/dashboard' }, { label: 'My Reports', to: '/reports' }, { label: 'Help', hash: 'faq' }]
+    : [{ label: 'Home', to: '/' }, { label: 'How It Works', hash: 'how-it-works' }, { label: 'Help', hash: 'faq' }];
 
   return (
     <>
@@ -69,9 +83,15 @@ export default function Navbar() {
           {/* Desktop nav links */}
           <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 0.5, flexGrow: 1, ml: 4 }}>
             {navLinks.map((link) => (
-              <Button key={link.label} component={RouterLink} to={link.to} sx={{ color: isActive(link.to) ? '#FAFAF7' : 'rgba(250,250,247,0.75)', fontWeight: isActive(link.to) ? 700 : 400, '&:hover': { color: '#FAFAF7', bgcolor: 'rgba(255,255,255,0.06)' } }}>
-                {link.label}
-              </Button>
+              link.hash ? (
+                <Button key={link.label} onClick={() => handleHashLink(link.hash!)} sx={{ color: 'rgba(250,250,247,0.75)', fontWeight: 400, '&:hover': { color: '#FAFAF7', bgcolor: 'rgba(255,255,255,0.06)' } }}>
+                  {link.label}
+                </Button>
+              ) : (
+                <Button key={link.label} component={RouterLink} to={link.to!} sx={{ color: isActive(link.to!) ? '#FAFAF7' : 'rgba(250,250,247,0.75)', fontWeight: isActive(link.to!) ? 700 : 400, '&:hover': { color: '#FAFAF7', bgcolor: 'rgba(255,255,255,0.06)' } }}>
+                  {link.label}
+                </Button>
+              )
             ))}
           </Box>
 
@@ -141,9 +161,15 @@ export default function Navbar() {
         <List>
           {navLinks.map((link) => (
             <ListItem key={link.label} disablePadding>
-              <ListItemButton component={RouterLink} to={link.to} onClick={() => setMobileOpen(false)} sx={{ color: isActive(link.to) ? '#FAFAF7' : 'rgba(250,250,247,0.85)', fontWeight: isActive(link.to) ? 700 : 400, '&:hover': { bgcolor: 'rgba(255,255,255,0.08)' } }}>
-                <ListItemText primary={link.label} />
-              </ListItemButton>
+              {link.hash ? (
+                <ListItemButton onClick={() => handleHashLink(link.hash!)} sx={{ color: 'rgba(250,250,247,0.85)', fontWeight: 400, '&:hover': { bgcolor: 'rgba(255,255,255,0.08)' } }}>
+                  <ListItemText primary={link.label} />
+                </ListItemButton>
+              ) : (
+                <ListItemButton component={RouterLink} to={link.to!} onClick={() => setMobileOpen(false)} sx={{ color: isActive(link.to!) ? '#FAFAF7' : 'rgba(250,250,247,0.85)', fontWeight: isActive(link.to!) ? 700 : 400, '&:hover': { bgcolor: 'rgba(255,255,255,0.08)' } }}>
+                  <ListItemText primary={link.label} />
+                </ListItemButton>
+              )}
             </ListItem>
           ))}
           {session && (

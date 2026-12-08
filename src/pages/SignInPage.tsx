@@ -6,7 +6,11 @@ import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
+import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import { Link as RouterLink, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
@@ -19,25 +23,57 @@ export default function SignInPage() {
     ?? searchParams.get('redirect')
     ?? '/dashboard';
 
+  const [tab, setTab] = useState<'citizen' | 'admin'>('citizen');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const handleTabChange = (_: React.SyntheticEvent, value: 'citizen' | 'admin') => {
+    setTab(value);
+    setError('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      setError(error.message === 'Invalid login credentials'
+
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (signInError) {
+      setLoading(false);
+      setError(signInError.message === 'Invalid login credentials'
         ? 'Incorrect email or password. Please try again.'
-        : error.message);
+        : signInError.message);
       return;
     }
+
+    if (tab === 'admin') {
+      // Verify the user actually has the admin role before proceeding
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user!.id)
+        .maybeSingle();
+
+      if (profile?.role !== 'admin') {
+        await supabase.auth.signOut();
+        setLoading(false);
+        setError('This account does not have admin privileges.');
+        return;
+      }
+
+      setLoading(false);
+      navigate('/admin', { replace: true });
+      return;
+    }
+
+    setLoading(false);
     navigate(from, { replace: true });
   };
+
+  const isAdmin = tab === 'admin';
 
   return (
     <Box
@@ -61,60 +97,86 @@ export default function SignInPage() {
 
       <Paper
         elevation={0}
-        sx={{ width: '100%', maxWidth: 420, p: { xs: 3, sm: 5 }, borderRadius: 3, border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(255,255,255,0.04)' }}
+        sx={{ width: '100%', maxWidth: 420, borderRadius: 3, border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(255,255,255,0.04)', overflow: 'hidden' }}
       >
-        <Typography variant="h4" sx={{ color: '#FAFAF7', mb: 1, fontWeight: 700 }}>Welcome back</Typography>
-        <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.6)', mb: 4 }}>
-          Sign in to track your reports and submit new ones.
-        </Typography>
+        {/* Tab switcher */}
+        <Tabs
+          value={tab}
+          onChange={handleTabChange}
+          variant="fullWidth"
+          sx={{
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            '& .MuiTab-root': { color: 'rgba(250,250,247,0.5)', fontWeight: 600, py: 1.75, textTransform: 'none', fontSize: '0.9rem' },
+            '& .Mui-selected': { color: '#FAFAF7' },
+            '& .MuiTabs-indicator': { bgcolor: 'primary.main' },
+          }}
+        >
+          <Tab value="citizen" icon={<PersonOutlineIcon fontSize="small" />} iconPosition="start" label="Citizen" />
+          <Tab value="admin" icon={<AdminPanelSettingsOutlinedIcon fontSize="small" />} iconPosition="start" label="Admin" />
+        </Tabs>
 
-        {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-
-        <Box component="form" onSubmit={handleSubmit} noValidate>
-          <TextField
-            label="Email address"
-            type="email"
-            fullWidth
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            sx={{ mb: 2, ...darkInputStyles }}
-          />
-          <TextField
-            label="Password"
-            type="password"
-            fullWidth
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            sx={{ mb: 3, ...darkInputStyles }}
-          />
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            fullWidth
-            size="large"
-            disabled={loading}
-            sx={{ fontWeight: 700, mb: 3 }}
-          >
-            {loading ? <CircularProgress size={22} sx={{ color: 'secondary.main' }} /> : 'Sign In'}
-          </Button>
-        </Box>
-
-        <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.5)', textAlign: 'center' }}>
-          Don't have an account?{' '}
-          <Typography
-            component={RouterLink}
-            to="/signup"
-            variant="body2"
-            sx={{ color: 'primary.main', textDecoration: 'none', fontWeight: 600, '&:hover': { textDecoration: 'underline' } }}
-          >
-            Create one
+        <Box sx={{ p: { xs: 3, sm: 5 } }}>
+          <Typography variant="h4" sx={{ color: '#FAFAF7', mb: 1, fontWeight: 700 }}>
+            {isAdmin ? 'Admin sign in' : 'Welcome back'}
           </Typography>
-        </Typography>
+          <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.6)', mb: 4 }}>
+            {isAdmin
+              ? 'Sign in to access the admin portal.'
+              : 'Sign in to track your reports and submit new ones.'}
+          </Typography>
+
+          {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+
+          <Box component="form" onSubmit={handleSubmit} noValidate>
+            <TextField
+              label="Email address"
+              type="email"
+              fullWidth
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              sx={{ mb: 2, ...darkInputStyles }}
+            />
+            <TextField
+              label="Password"
+              type="password"
+              fullWidth
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              sx={{ mb: 3, ...darkInputStyles }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              fullWidth
+              size="large"
+              disabled={loading}
+              sx={{ fontWeight: 700, mb: 3 }}
+            >
+              {loading
+                ? <CircularProgress size={22} sx={{ color: 'secondary.main' }} />
+                : isAdmin ? 'Sign In to Admin' : 'Sign In'}
+            </Button>
+          </Box>
+
+          {!isAdmin && (
+            <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.5)', textAlign: 'center' }}>
+              Don't have an account?{' '}
+              <Typography
+                component={RouterLink}
+                to="/signup"
+                variant="body2"
+                sx={{ color: 'primary.main', textDecoration: 'none', fontWeight: 600, '&:hover': { textDecoration: 'underline' } }}
+              >
+                Create one
+              </Typography>
+            </Typography>
+          )}
+        </Box>
       </Paper>
     </Box>
   );
