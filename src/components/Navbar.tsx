@@ -99,7 +99,7 @@ export default function Navbar() {
           <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1.5 }}>
             {session ? (
               <>
-                <Button variant="contained" color="primary" startIcon={<ReportProblemOutlinedIcon />} onClick={handleReport}>Report a Fault</Button>
+                <Button variant="contained" color="primary" startIcon={<ReportProblemOutlinedIcon />} onClick={handleReport}>Report an Issue</Button>
                 <IconButton onClick={(e) => setProfileAnchor(e.currentTarget)} sx={{ p: 0.5 }} aria-label="Account menu">
                   <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', color: 'secondary.main', fontSize: '0.85rem', fontWeight: 700 }}>
                     {initials(user?.user_metadata?.full_name as string | undefined, email)}
@@ -109,7 +109,7 @@ export default function Navbar() {
             ) : (
               <>
                 <Button component={RouterLink} to="/signin" sx={{ color: 'rgba(250,250,247,0.75)', '&:hover': { color: '#FAFAF7' } }}>Sign In</Button>
-                <Button variant="contained" color="primary" startIcon={<ReportProblemOutlinedIcon />} onClick={handleReport}>Report a Fault</Button>
+                <Button variant="contained" color="primary" startIcon={<ReportProblemOutlinedIcon />} onClick={handleReport}>Report an Issue</Button>
               </>
             )}
           </Box>
@@ -182,7 +182,7 @@ export default function Navbar() {
           <ListItem disablePadding sx={{ mt: 1 }}>
             <ListItemButton onClick={handleReport} sx={{ bgcolor: 'primary.main', color: 'secondary.main', fontWeight: 700, mx: 2, borderRadius: 2, '&:hover': { bgcolor: 'primary.dark' } }}>
               <ReportProblemOutlinedIcon sx={{ mr: 1 }} />
-              <ListItemText primary="Report a Fault" />
+              <ListItemText primary="Report an Issue" />
             </ListItemButton>
           </ListItem>
           {session ? (

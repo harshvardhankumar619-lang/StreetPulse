@@ -119,7 +119,7 @@ export default function AdminMapPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700, color: 'secondary.main', fontSize: { xs: '1.5rem', md: '1.9rem' } }}>Map View</Typography>
-          <Typography variant="body2" color="text.secondary">All reported streetlight faults with valid GPS coordinates.</Typography>
+          <Typography variant="body2" color="text.secondary">All reported civic issues with valid GPS coordinates.</Typography>
         </Box>
         <Stack direction="row" spacing={1}>
           <IconButton onClick={fitAll} disabled={loading || filtered.length === 0} size="small" sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
@@ -198,7 +198,7 @@ export default function AdminMapPage() {
               >
                 {!popup.photo_url && <LightbulbOutlinedIcon />}
               </Box>
-              <Typography variant="body2" sx={{ fontWeight: 600, color: 'secondary.main' }}>{formatCategory(popup.fault_category)}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600, color: 'secondary.main' }}>{formatCategory(popup)}</Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
                 {popup.location_description ?? 'No description'} · {formatDate(popup.created_at)}
               </Typography>

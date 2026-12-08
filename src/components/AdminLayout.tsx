@@ -186,7 +186,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 Authority Dashboard
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>
-                Monitor reported streetlight faults and coordinate their resolution.
+              Monitor reported civic issues and coordinate their resolution.
               </Typography>
             </Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: { xs: 'none', md: 'block' }, mr: 1 }}>

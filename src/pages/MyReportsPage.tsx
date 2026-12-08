@@ -106,10 +106,10 @@ export default function MyReportsPage() {
         <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'flex-start' }} spacing={2} sx={{ mb: 4 }}>
           <Box>
             <Typography variant="h3" sx={{ color: 'secondary.main', fontWeight: 700, mb: 0.5, fontSize: { xs: '1.7rem', md: '2.2rem' } }}>My Reports</Typography>
-            <Typography variant="body1" color="text.secondary">View your streetlight reports and follow their progress.</Typography>
+            <Typography variant="body1" color="text.secondary">View your civic issue reports and follow their progress.</Typography>
           </Box>
           <Button variant="contained" color="primary" startIcon={<ReportProblemOutlinedIcon />} component={RouterLink} to="/report" sx={{ fontWeight: 700, alignSelf: { xs: 'stretch', sm: 'auto' } }}>
-            Report a Fault
+            Report an Issue
           </Button>
         </Stack>
 
@@ -164,11 +164,11 @@ export default function MyReportsPage() {
             </Typography>
             <Typography color="text.secondary" sx={{ mb: 3 }}>
               {!hasReports
-                ? 'When you notice a faulty streetlight, report it here and track its progress.'
+                ? 'When you notice a civic issue, report it here and track its progress.'
                 : 'Try adjusting your search or filter to find what you\'re looking for.'}
             </Typography>
             {!hasReports ? (
-              <Button variant="contained" startIcon={<ReportProblemOutlinedIcon />} component={RouterLink} to="/report">Report a Fault</Button>
+              <Button variant="contained" startIcon={<ReportProblemOutlinedIcon />} component={RouterLink} to="/report">Report an Issue</Button>
             ) : (
               <Button variant="outlined" onClick={() => { handleSearch(''); handleFilter('all'); }}>Clear filters</Button>
             )}

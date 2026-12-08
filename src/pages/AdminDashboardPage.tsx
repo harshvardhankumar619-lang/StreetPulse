@@ -146,7 +146,7 @@ export default function AdminDashboardPage() {
         </Typography>
 
         <Typography variant="body2" color="text.secondary">
-          A live summary of reported streetlight faults across the system.
+          A live summary of reported civic issues across the system.
         </Typography>
       </Box>
 
@@ -574,7 +574,7 @@ export default function AdminDashboardPage() {
                   <Box
                     component="img"
                     src={report.photo_url}
-                    alt="Streetlight fault"
+                    alt="Civic issue photo"
                     sx={{
                       width: 52,
                       height: 52,
@@ -623,7 +623,7 @@ export default function AdminDashboardPage() {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {formatCategory(report.fault_category)} ·{' '}
+                    {formatCategory(report)} ·{' '}
                     {locationLabel(report)} · {formatDate(report.created_at)}
                   </Typography>
                 </Box>

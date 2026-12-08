@@ -26,31 +26,35 @@ const STEPS = [
   {
     number: '01',
     icon: <CameraAltOutlinedIcon sx={{ fontSize: 32 }} />,
-    title: 'Capture the Problem',
-    description: 'Take or upload a photograph of the faulty streetlight. A clear photo helps authorities understand exactly what needs to be fixed.',
+    title: 'Photograph the Issue',
+    description: 'Take or upload a clear photograph of the civic problem. A good photo helps authorities understand exactly what needs attention.',
   },
   {
     number: '02',
     icon: <LocationOnOutlinedIcon sx={{ fontSize: 32 }} />,
     title: 'Pinpoint the Location',
-    description: 'Capture GPS coordinates or select the exact location on a map. You can adjust the pin if the automatic location isn\'t accurate.',
+    description: 'Capture GPS coordinates or select the exact location on a map. Precise location data means maintenance teams can find the spot without an extra site visit.',
   },
   {
     number: '03',
     icon: <TrackChangesOutlinedIcon sx={{ fontSize: 32 }} />,
-    title: 'Track the Report',
-    description: 'Receive a unique reference number and follow your report\'s status through to resolution — from submission to fixed.',
+    title: 'Track the Resolution',
+    description: 'Receive a unique reference number and follow your report\'s progress from submission through to resolution.',
   },
 ];
 
 const FAQS = [
   {
-    q: 'Why does the website need my location?',
-    a: 'Your location helps authorities find the exact streetlight you are reporting. Without precise coordinates, it is much harder for maintenance teams to identify which light needs attention. You can also place a pin manually on the map if you prefer not to share your GPS location automatically.',
+    q: 'What types of issues can I report?',
+    a: 'You can report a wide range of civic infrastructure problems including potholes, garbage accumulation, water leakages, drainage blockages, broken streetlights, damaged public property, parks maintenance, public toilet conditions, environmental violations, stray animal concerns, encroachments and public safety hazards such as open manholes.',
   },
   {
-    q: 'Can I report a fault without a photograph?',
-    a: 'A photograph is required for each report. It helps authorities assess the type and severity of the fault before sending a maintenance team, making the process more efficient.',
+    q: 'Why does the website need my location?',
+    a: 'Your location helps authorities find the exact site you are reporting. Without precise coordinates, it is much harder for maintenance teams to identify the right spot among many similar ones. You can also place a pin manually on the map if you prefer not to share your GPS location automatically.',
+  },
+  {
+    q: 'Can I report a problem without a photograph?',
+    a: 'A photograph is required for each report. It helps authorities assess the type and severity of the issue before dispatching a maintenance team, making the process more efficient and reducing unnecessary site visits.',
   },
   {
     q: 'How do I track my report after submitting?',
@@ -58,11 +62,11 @@ const FAQS = [
   },
   {
     q: 'What do the different statuses mean?',
-    a: '"Submitted" means your report has been received. "Under Review" means it is being assessed. "In Progress" means maintenance work has started. "Resolved" means the fault has been fixed.',
+    a: '"Submitted" means your report has been received. "Under Review" means it is being assessed by an officer. "In Progress" means maintenance or remedial work has started. "Resolved" means the issue has been fixed and the report is closed.',
   },
   {
-    q: 'What types of faults can I report?',
-    a: 'You can report streetlights that are not working, flickering, physically damaged, or remaining on during daylight hours. Use the "Other" category for anything that does not fit these descriptions.',
+    q: 'What happens if my report is rejected?',
+    a: 'If a report is rejected, the administrator will provide a reason (such as a duplicate report or insufficient evidence). You can review the reason in your report details and submit a new report with better information if needed.',
   },
 ];
 
@@ -143,7 +147,7 @@ export default function HomePage() {
                 variant="overline"
                 sx={{ color: 'primary.main', fontWeight: 700, letterSpacing: '0.15em', mb: 2, display: 'block' }}
               >
-                A better-lit community
+                A better-maintained community
               </Typography>
               <Typography
                 variant="h1"
@@ -154,9 +158,9 @@ export default function HomePage() {
                   lineHeight: 1.15,
                 }}
               >
-                See a faulty streetlight?{' '}
+                Spot a civic issue?{' '}
                 <Box component="span" sx={{ color: 'primary.main' }}>
-                  Help get it noticed.
+                  Help get it fixed.
                 </Box>
               </Typography>
               <Typography
@@ -169,7 +173,7 @@ export default function HomePage() {
                   lineHeight: 1.7,
                 }}
               >
-                Report faulty streetlights with a photo and precise location. Help authorities identify problems and track them through to resolution.
+                Report potholes, garbage, water leaks, drainage problems, broken streetlights and more. Help authorities identify civic issues and track them through to resolution.
               </Typography>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                 <Button
@@ -180,7 +184,7 @@ export default function HomePage() {
                   onClick={handleReport}
                   sx={{ fontSize: '1rem', fontWeight: 700 }}
                 >
-                  Report a Fault
+                  Report an Issue
                 </Button>
                 <Button
                   variant="outlined"
@@ -293,13 +297,13 @@ export default function HomePage() {
                 Accurate reports help authorities act faster
               </Typography>
               <Typography variant="body1" sx={{ color: 'rgba(250,250,247,0.7)', mb: 3, lineHeight: 1.8 }}>
-                A precise photograph and exact GPS location mean maintenance teams can identify the right streetlight without an additional site visit. Reports with clear details are typically assessed and assigned much more quickly than vague descriptions.
+                A clear photograph and an exact GPS pin mean maintenance teams can reach the right spot without an extra site visit. Detailed reports are assessed and assigned far more quickly than vague descriptions.
               </Typography>
               <Stack spacing={2}>
                 {[
-                  { icon: <CameraAltOutlinedIcon />, text: 'A photograph shows the type and severity of the fault at a glance.' },
-                  { icon: <LocationOnOutlinedIcon />, text: 'GPS coordinates pinpoint the exact light among hundreds on a street.' },
-                  { icon: <VerifiedOutlinedIcon />, text: 'Your reference number lets you hold the process accountable.' },
+                  { icon: <CameraAltOutlinedIcon />, text: 'A photograph shows the type and severity of the issue at a glance.' },
+                  { icon: <LocationOnOutlinedIcon />, text: 'GPS coordinates pinpoint the exact location among hundreds on a street.' },
+                  { icon: <VerifiedOutlinedIcon />, text: 'Your reference number lets you hold the resolution process accountable.' },
                 ].map((item) => (
                   <Box key={item.text} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                     <Box sx={{ color: 'primary.main', mt: 0.3, flexShrink: 0 }}>{item.icon}</Box>
@@ -417,10 +421,10 @@ export default function HomePage() {
         <Container maxWidth="md" sx={{ textAlign: 'center' }}>
           <LightbulbOutlinedIcon sx={{ fontSize: 40, color: 'secondary.main', mb: 2, opacity: 0.7 }} />
           <Typography variant="h3" sx={{ color: 'secondary.main', mb: 2, fontSize: { xs: '1.6rem', md: '2rem' } }}>
-            Spotted a faulty streetlight?
+            Spotted a civic issue nearby?
           </Typography>
           <Typography variant="body1" sx={{ color: 'secondary.light', mb: 4, maxWidth: 480, mx: 'auto' }}>
-            It takes less than two minutes to submit a report. Your observation could make a street safer for everyone.
+            It takes less than two minutes to submit a report. Your observation could make your neighbourhood better for everyone.
           </Typography>
           <Button
             variant="contained"
@@ -435,7 +439,7 @@ export default function HomePage() {
               px: 5,
             }}
           >
-            Report a Fault Now
+            Report an Issue Now
           </Button>
         </Container>
       </Box>
@@ -452,7 +456,7 @@ export default function HomePage() {
                 <Typography variant="h6" sx={{ color: '#FAFAF7', fontWeight: 700 }}>StreetPulse</Typography>
               </Box>
               <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.5)', lineHeight: 1.7, maxWidth: 260 }}>
-                A civic-tech platform for reporting and tracking streetlight faults in your community.
+                A civic-tech platform for reporting and tracking infrastructure issues in your community.
               </Typography>
             </Grid>
             <Grid size={{ xs: 6, md: 2 }}>

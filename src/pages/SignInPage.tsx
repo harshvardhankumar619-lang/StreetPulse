@@ -122,7 +122,7 @@ export default function SignInPage() {
           <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.6)', mb: 4 }}>
             {isAdmin
               ? 'Sign in to access the admin portal.'
-              : 'Sign in to track your reports and submit new ones.'}
+              : 'Sign in to report civic issues and track your submissions.'}
           </Typography>
 
           {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}

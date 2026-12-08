@@ -27,15 +27,16 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import StatusChip from '../components/StatusChip';
 import LocationMap from '../components/LocationMap';
+import CategoryIcon from '../components/CategoryIcon';
 import { fetchReportWithHistory, updateReportStatus } from '../lib/adminApi';
 import type { Report, ReportStatus, ReportStatusHistory } from '../lib/types';
-import { availableTransitions, formatCategory, formatDate, formatStatus, STATUS_LABELS, statusBackground, statusText } from '../lib/reportUtils';
+import { availableTransitions, formatCategory, formatSubcategory, formatDate, formatStatus, STATUS_LABELS, statusBackground, statusText } from '../lib/reportUtils';
 
 const REJECTION_REASONS = [
   'Duplicate report',
   'Invalid photographic evidence',
   'Insufficient or incorrect information',
-  'Report does not concern a streetlight fault',
+  'Report does not concern a civic infrastructure issue',
 ];
 
 export default function AdminReportDetailPage() {
@@ -161,11 +162,20 @@ export default function AdminReportDetailPage() {
       {/* Header */}
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1.5} sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700, color: 'secondary.main', fontFamily: 'monospace', fontSize: { xs: '1.3rem', md: '1.7rem' } }}>
-            {report.reference_number}
-          </Typography>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
+            <CategoryIcon categorySlug={report.category_slug ?? 'streetlight'} sx={{ fontSize: 20, color: 'primary.main' }} />
+            <Typography variant="h4" sx={{ fontWeight: 700, color: 'secondary.main', fontSize: { xs: '1.3rem', md: '1.7rem' } }}>
+              {report.reference_number}
+            </Typography>
+          </Stack>
           <Stack direction="row" spacing={1.5} flexWrap="wrap" sx={{ mt: 0.5 }}>
-            <Typography variant="body2" color="text.secondary">{formatCategory(report.fault_category)}</Typography>
+            <Typography variant="body2" color="text.secondary">{formatCategory(report)}</Typography>
+            {formatSubcategory(report) && (
+              <>
+                <Typography variant="body2" color="text.disabled">·</Typography>
+                <Typography variant="body2" color="text.secondary">{formatSubcategory(report)}</Typography>
+              </>
+            )}
             <Typography variant="body2" color="text.disabled">·</Typography>
             <Typography variant="body2" color="text.secondary">Submitted {formatDate(report.created_at, true)}</Typography>
           </Stack>
@@ -273,7 +283,8 @@ export default function AdminReportDetailPage() {
             <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>Report Information</Typography>
             <Stack spacing={1.5} sx={{ mt: 1.5 }}>
               <Row label="Reference" value={report.reference_number} mono />
-              <Row label="Category" value={formatCategory(report.fault_category)} />
+              <Row label="Category" value={formatCategory(report)} />
+              {formatSubcategory(report) && <Row label="Subcategory" value={formatSubcategory(report)} />}
               <Row label="Created" value={formatDate(report.created_at, true)} />
               <Row label="Last updated" value={formatDate(report.updated_at, true)} />
               <Row label="Current status" value={<StatusChip status={report.status} />} />

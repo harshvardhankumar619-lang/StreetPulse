@@ -21,9 +21,10 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import StatusChip from '../components/StatusChip';
 import LocationMap from '../components/LocationMap';
+import CategoryIcon from '../components/CategoryIcon';
 import { supabase } from '../lib/supabase';
 import type { Report, ReportStatusHistory } from '../lib/types';
-import { formatCategory, formatDate, formatStatus } from '../lib/reportUtils';
+import { formatCategory, formatSubcategory, formatDate, formatStatus } from '../lib/reportUtils';
 
 const STATUS_FLOW = [
   { key: 'submitted', label: 'Submitted', desc: 'Report received and logged.' },
@@ -123,9 +124,17 @@ export default function ReportDetailPage() {
         {/* Header */}
         <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1.5} sx={{ mb: 4 }}>
           <Box>
-            <Typography variant="h4" sx={{ color: 'secondary.main', fontWeight: 700, textTransform: 'capitalize', mb: 0.5 }}>
-              {formatCategory(report.fault_category)}
-            </Typography>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
+              <CategoryIcon categorySlug={report.category_slug ?? 'streetlight'} sx={{ fontSize: 22, color: 'primary.main' }} />
+              <Typography variant="h4" sx={{ color: 'secondary.main', fontWeight: 700 }}>
+                {formatCategory(report)}
+              </Typography>
+            </Stack>
+            {formatSubcategory(report) && (
+              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
+                {formatSubcategory(report)}
+              </Typography>
+            )}
             <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
               <Typography variant="body2" sx={{ color: 'text.secondary', fontFamily: 'monospace' }}>
                 Ref: {report.reference_number}

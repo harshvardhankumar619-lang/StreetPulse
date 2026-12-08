@@ -2,90 +2,29 @@
 # Admin Portal — Role-Based Access Control & Status Audit Trail
 
 ## Summary
-Implements the backend security and data model for the Phase 3 Admin Portal:
+Implements the backend security and data model for the Admin Portal:
 - A `profiles` table storing each user's role (`citizen` | `admin`) and display name.
 - Automatic profile creation for every new auth user via a trigger.
 - Column-level privileges so citizens can never write their own `role`.
 - Admin-read-all + citizen-own-only RLS policies on `reports` and `report_status_history`.
 - An audit-trail enhancement to `report_status_history` (previous_status, changed_by, note).
 - A `SECURITY DEFINER` function `update_report_status` that is the ONLY path to change a
-  report's status: it verifies the caller is an admin, enforces the valid transition order,
+  report status. It verifies the caller is an admin, enforces the valid transition order,
   records the previous status and admin actor in the audit table, and rejects empty
   rejection reasons.
-- A documented, secure way to promote a user to admin via a parameterised SQL block (run
-  once by an operator in the Supabase dashboard — no public self-service escalation).
 
-## New Tables
-
-### profiles
-- `id` (uuid, PK, FK auth.users.id ON DELETE CASCADE) — one row per auth user
-- `role` (text, NOT NULL, default 'citizen') — 'citizen' | 'admin'
-- `full_name` (text, nullable) — display name copied from auth user metadata on creation
-- `created_at` (timestamptz, default now())
-
-## Modified Tables
-
-### report_status_history
-- Added `previous_status` (text, nullable) — the status the report moved FROM
-- Added `changed_by` (uuid, nullable, FK auth.users.id) — the admin who changed it
-  (null for the initial citizen-submitted entry, which the citizen creates themselves)
-
-## Security
-
-### profiles
-- RLS enabled; GRANT SELECT to authenticated (every signed-in user can see profiles, which
-  is needed for the admin to see citizen names and for any user to read their own role).
-- Column-level: citizens can UPDATE only `full_name`; `role` is writable ONLY by the
-  `update_report_status` / admin promotion path (server-side), never by a direct table UPDATE
-  from the anon/authenticated client.
-- SELECT policy: every authenticated user can read every profile row (role is not secret;
-  admins need citizen names, citizens need to know their own role).
-- UPDATE policy: a user can UPDATE only their own row, and column privileges further
-  restrict that to `full_name`.
-- There is intentionally NO INSERT/UPDATE/DELETE policy granting table writes on `role`:
-  profiles are created by the trigger, and roles are changed only by the admin promotion
-  SQL or a SECURITY DEFINER function.
-
-### reports
-- Replaces the owner-only policies with a combined set: citizens see/edit only their own
-  reports; admins see all reports. Admin write access (status changes) is NOT granted at
-  the table level — the only way to change status is through `update_report_status()`.
-  - SELECT policy: owner OR admin
-  - INSERT policy: owner only (citizens submit reports; admins do not submit on behalf)
-  - UPDATE policy: owner only, BUT column privileges are narrowed so the client can never
-    write `status`. The existing citizen "edit my report" flow (if any) keeps working for
-    non-status fields; status changes go through the function.
-  - DELETE policy: owner only
-  - Column privileges: REVOKE full UPDATE; GRANT UPDATE only on the citizen-editable
-    columns (description, location_description, fault_category, photo_url, latitude,
-    longitude). `status` and `user_id` are NOT client-writable.
-
-### report_status_history
-- SELECT policy: citizen can read history for their own reports; admin can read all
-  history.
-- INSERT: the citizen may insert the initial "submitted" entry for their own report
-  (unchanged). The function inserts all subsequent entries as a privileged caller.
-- UPDATE / DELETE: no policy → not callable by the client at all. Only the function and
-  trigger manage history.
-
-### Functions
-- `update_report_status(p_report_id uuid, p_new_status text, p_note text)`:
-  SECURITY DEFINER, SET search_path = public. Verifies caller is admin via profiles table.
-  Enforces valid transitions, requires a note for rejection, updates the report status,
-  and inserts an audit row with previous_status + changed_by. EXECUTE revoked from PUBLIC
-  and anon; granted to authenticated.
-
-## Admin Promotion (run once by an operator)
-At the bottom is a commented example block. An operator runs it in the Supabase SQL editor
-with a real user id / email to grant admin. There is no public self-service path.
+## IMPORTANT — Return type
+The production database already has update_report_status returning RETURNS jsonb.
+PostgreSQL does not allow CREATE OR REPLACE to change a function's return type
+(SQLSTATE 42P13). This migration keeps RETURNS jsonb and uses jsonb_build_object()
+instead of RETURN QUERY. The frontend adminApi.ts reads data as a plain object,
+which is exactly what jsonb returns — no frontend changes needed.
 
 ## Notes
 1. Idempotent: uses IF NOT EXISTS and DROP POLICY IF EXISTS before CREATE POLICY.
 2. Does not drop or rename existing columns or tables — adds columns only.
-3. Existing reports keep working: the new SELECT policy is a superset of the old one
-   (owners still see their rows, now admins do too).
-4. The trigger auto-creates a 'citizen' profile for every new auth user, so sign-up keeps
-   working without any frontend change.
+3. Existing reports keep working.
+4. The trigger auto-creates a citizen profile for every new auth user.
 */
 
 -- ────────────────────────────────────────────────────────────────
@@ -102,7 +41,6 @@ CREATE TABLE IF NOT EXISTS profiles (
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT ON profiles TO authenticated;
--- Column-level: citizens may update only their own full_name. role is NOT granted.
 REVOKE UPDATE ON profiles FROM authenticated;
 GRANT UPDATE (full_name) ON profiles TO authenticated;
 
@@ -161,7 +99,6 @@ ALTER TABLE report_status_history
 
 CREATE INDEX IF NOT EXISTS idx_report_status_history_changed_by ON report_status_history(changed_by);
 
--- History SELECT: citizens see their own reports' history; admins see all.
 DROP POLICY IF EXISTS "select_own_report_history" ON report_status_history;
 DROP POLICY IF EXISTS "select_all_report_history_admin" ON report_status_history;
 CREATE POLICY "select_report_history_own_or_admin" ON report_status_history FOR SELECT
@@ -174,8 +111,6 @@ CREATE POLICY "select_report_history_own_or_admin" ON report_status_history FOR 
     )
   );
 
--- The citizen may insert only the initial entry for their own report.
--- (Existing policy, restated to be safe.)
 DROP POLICY IF EXISTS "insert_own_report_history" ON report_status_history;
 CREATE POLICY "insert_own_report_history" ON report_status_history FOR INSERT
   TO authenticated WITH CHECK (
@@ -187,13 +122,9 @@ CREATE POLICY "insert_own_report_history" ON report_status_history FOR INSERT
     )
   );
 
--- No UPDATE / DELETE policy on history for client roles: not writable from the client.
--- The SECURITY DEFINER function inserts audit rows as the table owner.
-
 -- ────────────────────────────────────────────────────────────────
 -- 4. reports — admin-read-all + column-level status protection
 -- ────────────────────────────────────────────────────────────────
--- SELECT: owner OR admin
 DROP POLICY IF EXISTS "select_own_reports" ON reports;
 DROP POLICY IF EXISTS "select_all_reports_admin" ON reports;
 CREATE POLICY "select_reports_own_or_admin" ON reports FOR SELECT
@@ -202,44 +133,42 @@ CREATE POLICY "select_reports_own_or_admin" ON reports FOR SELECT
     OR EXISTS (SELECT 1 FROM profiles p WHERE p.id = auth.uid() AND p.role = 'admin')
   );
 
--- INSERT: owner only
 DROP POLICY IF EXISTS "insert_own_reports" ON reports;
 CREATE POLICY "insert_own_reports" ON reports FOR INSERT
   TO authenticated WITH CHECK (auth.uid() = user_id);
 
--- UPDATE: owner only, BUT column privileges (below) stop the client from writing `status`.
 DROP POLICY IF EXISTS "update_own_reports" ON reports;
 CREATE POLICY "update_own_reports" ON reports FOR UPDATE
   TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
--- DELETE: owner only
 DROP POLICY IF EXISTS "delete_own_reports" ON reports;
 CREATE POLICY "delete_own_reports" ON reports FOR DELETE
   TO authenticated USING (auth.uid() = user_id);
 
--- Column-level: revoke full UPDATE, grant only non-status columns to citizens.
+-- Column-level: revoke full UPDATE; grant only non-status citizen-editable columns.
 -- status and user_id are NOT client-writable.
 REVOKE UPDATE ON reports FROM authenticated;
 GRANT UPDATE (photo_url, latitude, longitude, location_description, fault_category, description)
   ON reports TO authenticated;
 
--- Useful indexes for admin queries
 CREATE INDEX IF NOT EXISTS idx_reports_created_at ON reports(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_reports_updated_at ON reports(updated_at DESC);
 
 -- ────────────────────────────────────────────────────────────────
 -- 5. update_report_status — the ONLY path to change a report's status
+--
+-- Returns jsonb to match the existing production function return type.
+-- PostgreSQL cannot change a function's return type with CREATE OR REPLACE
+-- (SQLSTATE 42P13). Using RETURNS jsonb + jsonb_build_object() preserves
+-- backward compatibility with the existing DB and the frontend adminApi.ts,
+-- which reads: data.ok, data.previous_status, data.new_status
 -- ────────────────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION update_report_status(
   p_report_id uuid,
   p_new_status text,
   p_note text DEFAULT NULL
 )
-RETURNS TABLE (
-  ok boolean,
-  previous_status text,
-  new_status text
-)
+RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
@@ -269,8 +198,7 @@ BEGIN
   END IF;
   v_previous_status := v_current_status;
 
-  -- Enforce the forward workflow. A terminal status can only be revisited if rejected,
-  -- and a rejected report can be put back under_review if the admin reverses it.
+  -- Enforce the forward workflow.
   IF v_current_status = 'rejected' AND p_new_status <> 'under_review' THEN
     RAISE EXCEPTION 'A rejected report can only be returned to Under Review';
   ELSIF v_current_status = 'resolved' AND p_new_status <> 'rejected' THEN
@@ -294,10 +222,17 @@ BEGIN
     SET status = p_new_status, updated_at = now()
     WHERE id = p_report_id;
 
+  -- previous_status and changed_by are added by step 3 (ADD COLUMN IF NOT EXISTS)
+  -- earlier in this same migration, so they exist by this point.
   INSERT INTO report_status_history (report_id, previous_status, status, note, changed_by)
   VALUES (p_report_id, v_previous_status, p_new_status, v_note, v_caller);
 
-  RETURN QUERY SELECT true, v_previous_status, p_new_status;
+  -- Return jsonb. Frontend reads: data.ok, data.previous_status, data.new_status
+  RETURN jsonb_build_object(
+    'ok',              true,
+    'previous_status', v_previous_status,
+    'new_status',      p_new_status
+  );
 END;
 $$;
 
@@ -307,14 +242,9 @@ GRANT EXECUTE ON FUNCTION update_report_status(uuid, text, text) TO authenticate
 -- ────────────────────────────────────────────────────────────────
 -- 6. Admin promotion (operator-only; run in Supabase SQL editor)
 -- ────────────────────────────────────────────────────────────────
--- To grant admin to an existing user, run ONE of the following in the Supabase
--- dashboard SQL editor (replacing the placeholder). Do NOT add a public API for this.
---
---   UPDATE profiles SET role = 'admin' WHERE id = '<user-uuid>';
---   -- or by email:
---   -- UPDATE profiles p
---   -- SET role = 'admin'
---   -- FROM auth.users au
---   -- WHERE p.id = au.id AND au.email = 'admin@example.com';
---
--- There is intentionally no client-facing route that performs this.
+-- UPDATE profiles SET role = 'admin' WHERE id = '<user-uuid>';
+-- or by email:
+-- UPDATE profiles p
+-- SET role = 'admin'
+-- FROM auth.users au
+-- WHERE p.id = au.id AND au.email = 'admin@example.com';

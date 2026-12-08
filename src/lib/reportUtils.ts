@@ -1,4 +1,5 @@
 import type { Report, ReportStatus } from './types';
+import { getCategoryLabel, getSubcategoryLabel, LEGACY_CATEGORY_MAP } from './categories';
 
 export const STATUS_LABELS: Record<ReportStatus, string> = {
   submitted: 'Submitted',
@@ -42,8 +43,48 @@ export function formatDate(value: string, includeTime = false): string {
     : { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function formatCategory(value: string): string {
-  return value.replace(/_/g, ' ');
+/**
+ * Returns a human-readable category label for a report.
+ * Handles both new (category_slug) and legacy (fault_category) reports.
+ */
+export function formatCategory(report: Report): string;
+export function formatCategory(value: string): string;
+export function formatCategory(reportOrValue: Report | string): string {
+  if (typeof reportOrValue === 'string') {
+    // Legacy call with a plain string — try new slug first, fall back to legacy map
+    const fromSlug = getCategoryLabel(reportOrValue);
+    if (fromSlug !== reportOrValue) return fromSlug;
+    // Check legacy map
+    const legacy = LEGACY_CATEGORY_MAP[reportOrValue];
+    if (legacy) return getCategoryLabel(legacy.category);
+    // Replace underscores as a last resort
+    return reportOrValue.replace(/_/g, ' ');
+  }
+
+  // New-style report with category_slug
+  if (reportOrValue.category_slug) {
+    return getCategoryLabel(reportOrValue.category_slug);
+  }
+
+  // Legacy report with fault_category only
+  const legacy = LEGACY_CATEGORY_MAP[reportOrValue.fault_category];
+  if (legacy) return getCategoryLabel(legacy.category);
+  return reportOrValue.fault_category.replace(/_/g, ' ');
+}
+
+/**
+ * Returns the subcategory label for a report.
+ */
+export function formatSubcategory(report: Report): string {
+  if (report.category_slug && report.subcategory) {
+    return getSubcategoryLabel(report.category_slug, report.subcategory);
+  }
+  if (report.fault_category) {
+    const legacy = LEGACY_CATEGORY_MAP[report.fault_category];
+    if (legacy) return getSubcategoryLabel(legacy.category, legacy.subcategory);
+    return report.fault_category;
+  }
+  return '';
 }
 
 export function locationLabel(report: Pick<Report, 'location_description' | 'latitude' | 'longitude'>): string {

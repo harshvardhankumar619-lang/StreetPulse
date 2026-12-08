@@ -27,11 +27,14 @@ import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 
 import AdminLayout from '../components/AdminLayout';
 import StatusChip from '../components/StatusChip';
+import CategoryIcon from '../components/CategoryIcon';
 import { fetchAdminReports } from '../lib/adminApi';
 import type { Report, ReportStatus } from '../lib/types';
 import { FAULT_CATEGORIES } from '../lib/types';
+import { ISSUE_CATEGORIES } from '../lib/categories';
 import {
   formatCategory,
+  formatSubcategory,
   formatDate,
   locationLabel,
   STATUS_VALUES,
@@ -192,7 +195,7 @@ export default function AdminReportsPage() {
         </Typography>
 
         <Typography variant="body2" color="text.secondary">
-          Review, investigate and manage reported streetlight faults.
+          Review, investigate and manage reported civic issues.
         </Typography>
       </Box>
 
@@ -271,9 +274,9 @@ export default function AdminReportsPage() {
             sx={{ minWidth: 170 }}
           >
             <MenuItem value="all">All categories</MenuItem>
-            {FAULT_CATEGORIES.map((c) => (
-              <MenuItem key={c} value={c}>
-                {c}
+            {ISSUE_CATEGORIES.map((c) => (
+              <MenuItem key={c.slug} value={c.slug}>
+                {c.label}
               </MenuItem>
             ))}
           </TextField>
@@ -451,7 +454,7 @@ export default function AdminReportsPage() {
                         <Box
                           component="img"
                           src={report.photo_url}
-                          alt="Streetlight fault"
+                          alt="Civic issue photo"
                           sx={{
                             width: 44,
                             height: 44,
@@ -477,25 +480,32 @@ export default function AdminReportsPage() {
                     </TableCell>
 
                     <TableCell sx={{ maxWidth: 220 }}>
-                      <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 600, color: 'secondary.main' }}
-                      >
-                        {formatCategory(report.fault_category)}
-                      </Typography>
-
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{
-                          display: 'block',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {report.description ?? '—'}
-                      </Typography>
+                      <Stack direction="row" alignItems="flex-start" spacing={0.75}>
+                        <CategoryIcon
+                          categorySlug={report.category_slug ?? 'streetlight'}
+                          sx={{ fontSize: 16, color: 'primary.main', mt: 0.25, flexShrink: 0 }}
+                        />
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontWeight: 600, color: 'secondary.main' }}
+                          >
+                            {formatCategory(report)}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              display: 'block',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {formatSubcategory(report) || (report.description ?? '—')}
+                          </Typography>
+                        </Box>
+                      </Stack>
                     </TableCell>
 
                     <TableCell sx={{ maxWidth: 180 }}>
@@ -562,7 +572,7 @@ export default function AdminReportsPage() {
                     <Box
                       component="img"
                       src={report.photo_url}
-                      alt="Streetlight fault"
+                      alt="Civic issue photo"
                       sx={{
                         width: 48,
                         height: 48,
@@ -606,7 +616,7 @@ export default function AdminReportsPage() {
                       color="text.secondary"
                       sx={{ display: 'block' }}
                     >
-                      {formatCategory(report.fault_category)} ·{' '}
+                      {formatCategory(report)} ·{' '}
                       {locationLabel(report)}
                     </Typography>
 

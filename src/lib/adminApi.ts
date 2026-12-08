@@ -75,7 +75,7 @@ export async function fetchAdminReports(opts: {
   let query = supabase.from('reports').select('*', { count: 'exact' });
 
   if (status !== 'all') query = query.eq('status', status);
-  if (category !== 'all') query = query.eq('fault_category', category);
+  if (category !== 'all') query = query.eq('category_slug', category);
 
   const term = search.replace(/[,()"*\\%_]/g, ' ').trim();
   if (term) {

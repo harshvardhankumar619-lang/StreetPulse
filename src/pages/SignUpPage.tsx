@@ -65,7 +65,7 @@ export default function SignUpPage() {
       >
         <Typography variant="h4" sx={{ color: '#FAFAF7', mb: 1, fontWeight: 700 }}>Create your account</Typography>
         <Typography variant="body2" sx={{ color: 'rgba(250,250,247,0.6)', mb: 4 }}>
-          Start reporting faulty streetlights and tracking your submissions.
+          Start reporting civic issues and tracking your submissions.
         </Typography>
 
         {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}

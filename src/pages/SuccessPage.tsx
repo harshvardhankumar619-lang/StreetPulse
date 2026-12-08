@@ -181,7 +181,7 @@ export default function SuccessPage() {
               to="/report"
               sx={{ fontWeight: 600, borderColor: 'divider', color: 'secondary.main', '&:hover': { borderColor: 'secondary.main' } }}
             >
-              Report Another Fault
+              Report Another Issue
             </Button>
           </Stack>
         </Paper>

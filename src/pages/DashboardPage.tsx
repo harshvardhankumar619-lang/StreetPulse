@@ -79,22 +79,22 @@ const INCIDENT_STEPS: Array<{
   {
     key: 'resolved',
     label: 'Resolved',
-    guidance: 'Streetlight restored and verified operational.',
+    guidance: 'Issue resolved and verified by the municipal authority.',
   },
 ];
 
 const SAFETY_TIPS: Array<{ title: string; body: string }> = [
   {
-    title: 'Include a street sign or pole number',
-    body: 'Framing a nearby landmark helps maintenance crews pinpoint the exact fixture faster.',
+    title: 'Include a street sign or landmark',
+    body: 'Framing a nearby landmark or sign in your photo helps maintenance teams pinpoint the exact spot faster.',
   },
   {
-    title: 'Flag dark crossings early',
-    body: 'Flickering or unlit pedestrian intersections are prioritized when pinned accurately at dusk.',
+    title: 'Report hazards promptly',
+    body: 'Open manholes, broken barriers and waterlogging are prioritised when reported with an accurate GPS pin.',
   },
   {
-    title: 'Stay clear of damaged poles',
-    body: 'Take photos from the sidewalk and avoid exposed wiring or fallen fixtures.',
+    title: 'Stay safe while reporting',
+    body: 'Take photos from a safe distance. Do not approach exposed wiring, open drains or unstable structures.',
   },
 ];
 
@@ -323,7 +323,7 @@ export default function DashboardPage() {
         .toLowerCase()
         .includes(normalizedQuery);
       const formattedLocMatch = locationLabel(report).toLowerCase().includes(normalizedQuery);
-      const categoryMatch = formatCategory(report.fault_category)
+      const categoryMatch = formatCategory(report)
         .toLowerCase()
         .includes(normalizedQuery);
 
@@ -596,7 +596,7 @@ export default function DashboardPage() {
                       <Box
                         component="img"
                         src={featuredActiveReport.photo_url}
-                        alt={formatCategory(featuredActiveReport.fault_category)}
+                        alt={formatCategory(featuredActiveReport)}
                         sx={{
                           width: 64,
                           height: 64,
@@ -629,7 +629,7 @@ export default function DashboardPage() {
                         variant="subtitle1"
                         sx={{ color: COLORS.secondary, fontWeight: 700, lineHeight: 1.3 }}
                       >
-                        {formatCategory(featuredActiveReport.fault_category)}
+                        {formatCategory(featuredActiveReport)}
                       </Typography>
                       <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.25 }}>
                         <LocationOnOutlinedIcon
@@ -884,8 +884,8 @@ export default function DashboardPage() {
                       color="text.secondary"
                       sx={{ mb: 3, maxWidth: 420, mx: 'auto', lineHeight: 1.6 }}
                     >
-                      Help keep your neighborhood safe at night by submitting a photo and GPS pin
-                      for any faulty or unlit streetlight.
+                      Help keep your neighbourhood safe by submitting a photo and GPS pin
+                      for any civic issue you spot.
                     </Typography>
                     <Button
                       variant="contained"
@@ -900,7 +900,7 @@ export default function DashboardPage() {
                         '&:hover': { bgcolor: '#F3A530' },
                       }}
                     >
-                      Report a Fault
+                      Report an Issue
                     </Button>
                   </Paper>
                 ) : filteredReports.length === 0 ? (
